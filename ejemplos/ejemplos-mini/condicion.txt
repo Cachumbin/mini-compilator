@@ -1,8 +1,3 @@
-int x;
-int y;
-
-string w;
-
 int peso_actual = 69;
 
 int peso_ideal = 65;
