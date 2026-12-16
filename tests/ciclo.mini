@@ -1,0 +1,8 @@
+int valor = 10;
+int total = 100;
+
+while (valor <= total) {
+    valor = valor + total / 10;
+}
+
+print valor;

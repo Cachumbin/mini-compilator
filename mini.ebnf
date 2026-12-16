@@ -1,0 +1,102 @@
+(* ==========================================================================
+   Mini - gramatica en EBNF
+
+   Notacion:  =  define      ;  termina la regla      |  alternativa
+              { x }  cero o mas veces      [ x ]  opcional      ( )  agrupa
+              "x"  texto literal           ? ... ?  descripcion en palabras
+   ========================================================================== *)
+
+
+(* ---------- SINTAXIS (lo que reconoce el parser) ---------- *)
+
+programa      = { instruccion } ;
+
+instruccion   = declaracion
+              | asignacion
+              | impresion
+              | condicional
+              | ciclo ;
+
+declaracion   = tipo IDENT "=" expresion ";" ;
+tipo          = "int" | "string" ;
+
+asignacion    = IDENT "=" expresion ";" ;
+
+impresion     = "print" expresion ";" ;
+
+condicional   = "if" "(" expresion ")" bloque [ "else" bloque ] ;
+ciclo         = "while" "(" expresion ")" bloque ;
+
+(* Las llaves solo existen detras de if, else y while: no hay bloques sueltos. *)
+bloque        = "{" { instruccion } "}" ;
+
+
+(* ---------- EXPRESIONES (de menor a mayor precedencia) ---------- *)
+
+(* "!" va solo al inicio de una expresion completa y su operando es simple:
+   !a  y  !(a < b)  son validos;  !a < b  es un error de sintaxis. *)
+expresion     = "!" primario
+              | comparacion ;
+
+(* Se encadenan de izquierda a derecha: a < b < c  es  (a < b) < c. *)
+comparacion   = suma { opcomparacion suma } ;
+opcomparacion = "<" | ">" | "<=" | ">=" | "==" | "!=" ;
+
+suma          = producto { ( "+" | "-" ) producto } ;
+
+producto      = unario { ( "*" | "/" ) unario } ;
+
+(* Menos unario: -5, -x, y se puede apilar: - -5 *)
+unario        = "-" unario
+              | primario ;
+
+primario      = NUMERO
+              | TEXTO
+              | IDENT
+              | "(" expresion ")" ;
+
+
+(* ---------- LEXICO (lo que reconoce el lexer) ---------- *)
+
+IDENT         = ( letra | "_" ) { letra | digito | "_" } ;   (* que no sea palabra reservada *)
+NUMERO        = digito { digito } ;                          (* sin signo: el signo es el menos unario *)
+TEXTO         = '"' { caracter | escape } '"' ;              (* en una sola linea *)
+
+caracter      = ? cualquier caracter excepto '"', '\' y salto de linea ? ;
+escape        = "\" "n" ;                                    (* unico escape: \n, un salto de linea *)
+
+letra         = ? "a" a "z" o "A" a "Z" ? ;
+digito        = ? "0" a "9" ? ;
+
+palabras reservadas:  int  string  print  if  else  while
+
+(* El lexer descarta, sin generar tokens: *)
+espacio       = ? espacio, tabulador o salto de linea ? ;
+comentario    = "//" { ? cualquier caracter excepto salto de linea ? } ;
+(* Un "//" dentro de un TEXTO no es comentario: el texto se lee completo primero. *)
+
+
+(* ==========================================================================
+   LO QUE LA GRAMATICA NO COMPRUEBA (analisis semantico)
+
+   Ambitos
+   - Toda variable se declara antes de usarse.
+   - Un bloque { } abre un ambito; sus variables mueren al cerrarlo.
+   - Asignar a una variable de un ambito exterior es valido y persiste.
+   - No se puede declarar un nombre que ya es visible (no hay shadowing).
+   - Bloques hermanos pueden reutilizar nombres: el primero ya murio.
+
+   Tipos (estrictos, sin conversiones)
+   - declaracion y asignacion: el tipo de la expresion debe ser el declarado.
+   - + - * /, las comparaciones, !, el menos unario y las condiciones
+     de if y while solo aceptan int.
+   - print acepta int y string.
+   - No hay + entre strings ni comparacion de strings.
+
+   Valores
+   - Una condicion es verdadera si es distinta de cero.
+   - Las comparaciones y ! devuelven 1 (verdadero) o 0 (falso).
+   - La division es entera.
+   - NUMERO no puede pasar de 9223372036854775807.
+   - Cada print termina en salto de linea.
+   ========================================================================== *)
