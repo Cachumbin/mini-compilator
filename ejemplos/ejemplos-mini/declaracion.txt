@@ -1,0 +1,10 @@
+int number = 4;
+int numer_2 = 4692293;
+
+int number_3 = 3 + 4 - 2 * (1 / 2);
+
+string palabra = "asi \n";
+string palabra_2 = "o asi";
+
+print palabra; // debe imprimir 'asi'
+print number; // debe imprimir '4'

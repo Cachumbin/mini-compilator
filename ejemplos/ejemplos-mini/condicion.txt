@@ -1,0 +1,18 @@
+int x;
+int y;
+
+string w;
+
+int peso_actual = 69;
+
+int peso_ideal = 65;
+
+if (peso_actual > peso_ideal) {
+    print "el usuario debe bajar de peso";
+} else {
+    print "el usuario esta en el peso ideal";
+}
+
+peso_actual = 67;
+
+print peso_actual;
